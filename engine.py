@@ -53,6 +53,15 @@ def T(id_, en):
     return {"id": id_, "en": en}
 
 
+def _scrub(msg):
+    """Error text goes to the browser: make sure no API key can ever be part of it."""
+    msg = str(msg)
+    for k in (cg.os.environ.get("HELIUS_API_KEY", ""), cg.os.environ.get("GMGN_API_KEY", ""), cg.os.environ.get("COINGECKO_API_KEY", "")):
+        if k:
+            msg = msg.replace(k, "***")
+    return msg[:200]
+
+
 def step(x, table):
     """table: [(min, value), ...] descending by min; last row is the fallback."""
     for lim, v in table:
@@ -160,6 +169,14 @@ def analyze(addr, deep=True):
                     "ch7d": md.get("price_change_percentage_7d"), "ch30d": md.get("price_change_percentage_30d"),
                     "ch1h": (md.get("price_change_percentage_1h_in_currency") or {}).get("usd"),
                     "watchlist": cj.get("watchlist_portfolio_users"), "genesis": cj.get("genesis_date")}
+            try:
+                pr = [x[1] for x in cg.market_chart(info["coingecko_coin_id"], 30) if len(x) > 1 and x[1]]
+                if len(pr) >= 24:
+                    hi, lo, last = max(pr), min(pr), pr[-1]
+                    coin["range30"] = {"hi": hi, "lo": lo, "from_hi_pct": (last / hi - 1) * 100, "from_lo_pct": (last / lo - 1) * 100,
+                                       "pos_pct": (last - lo) / (hi - lo) * 100 if hi > lo else None, "spark": pr[::max(1, len(pr) // 60)][-60:]}
+            except Exception:
+                pass
         except Exception:
             coin = None
     # tokenomics: CoinGecko supply data first, onchain token data as fallback
@@ -213,14 +230,19 @@ def analyze(addr, deep=True):
             mint, freeze = on_mint, on_freeze  # the chain is the ground truth
         except Exception as e_:
             errs["helius"] = str(e_)
+    established = bool(coin and coin.get("rank") and coin["rank"] <= 300)  # ranked CoinGecko assets (stablecoins, liquid staking): issuer-held authority is by design
     if mint is not None:
-        if mint:
+        if mint and established:
+            sig("security", "mint", 40, 2.5, T("Mint authority aktif, tetapi aset ini peringkat CoinGecko teratas (dikelola penerbit)", "Mint authority active, but a top-ranked CoinGecko asset (issuer-managed)"), "token info")
+        elif mint:
             sig("security", "mint", 0, 4, T("Mint authority masih aktif: supply bisa dicetak ulang", "Mint authority still active: supply can be minted again"), "token info")
             B.append(T("Mint authority aktif", "Mint authority is active"))
         else:
             sig("security", "mint", 100, 2.5, T("Mint authority sudah dicabut", "Mint authority revoked"), "token info")
     if freeze is not None:
-        if freeze:
+        if freeze and established:
+            sig("security", "freeze", 40, 2, T("Freeze authority aktif, tetapi aset ini peringkat CoinGecko teratas (dikelola penerbit)", "Freeze authority active, but a top-ranked CoinGecko asset (issuer-managed)"), "token info")
+        elif freeze:
             sig("security", "freeze", 0, 4, T("Freeze authority aktif: dompet bisa dibekukan", "Freeze authority active: wallets can be frozen"), "token info")
             B.append(T("Freeze authority aktif", "Freeze authority is active"))
         else:
@@ -360,6 +382,9 @@ def analyze(addr, deep=True):
     # ---------------- smart money (top traders x recent trades) ----------------
     traders = (((R["traders"] or {}).get("data") or {}).get("attributes") or {}).get("traders") or []
     # cross-token footprint: a wallet that is a top trader in 3+ different tokens is almost always a market maker, not "smart money"
+    traders = [t for t in traders if isinstance(t, dict) and t.get("address")]
+    if len(FOOTPRINT) > 50000:
+        FOOTPRINT.clear()
     for t in traders:
         FOOTPRINT.setdefault(t["address"], set()).add(addr)
     rows = []
@@ -585,7 +610,7 @@ def analyze(addr, deep=True):
         "smart": smart, "flow": flow,
         "traders": sorted(rows, key=lambda r: -r["pnl"])[:15],
         "holders_chart": [[a, b] for a, b in pts][-200:],
-        "errors": errs,
+        "errors": {k: _scrub(v) for k, v in errs.items()},
         "meta": {"scanned_at": int(now), "seconds": round(time.time() - t0, 2), "api_calls": cg.STATS["calls"] - calls0,
                  "computed_by": "Canise (scores, labels and thresholds are our own, not CoinGecko fields)",
                  "attribution": "Data by CoinGecko API" + (" · onchain checks by Helius" if helius.enabled() else "") + (" · wallet forensics by GMGN" if gmgn.enabled() else "")},

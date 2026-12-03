@@ -63,7 +63,18 @@ _scan_cache = {}  # addr -> (expires, result)
 RADAR = {"items": [], "updated": None, "running": False, "error": None}
 
 
+def _prune(cache, limit):
+    """Drop expired entries, then the oldest ones, so a long-running server does not grow without bound."""
+    now = time.time()
+    for k in [k for k, v in list(cache.items()) if v[0] <= now]:
+        cache.pop(k, None)
+    for k in sorted(cache, key=lambda k: cache[k][0])[:max(0, len(cache) - limit)]:
+        cache.pop(k, None)
+
+
 def scan(addr, ttl=120, deep=True):
+    if len(_scan_cache) > 400:
+        _prune(_scan_cache, 300)
     hit = _scan_cache.get(addr)
     if hit and hit[0] > time.time() and (hit[1].get("deep") or not deep):
         return hit[1]
@@ -182,6 +193,17 @@ def live_prices(addrs, ttl=10):
     return cg.simple_full(addrs, ttl=ttl)
 
 
+def solana_trending(n=8):
+    """Trending Solana tokens (CoinGecko onchain trending pools), junk hidden with the same Legit rules as the list."""
+    rows = pool_rows(cg.trending_pools(1), set())
+    kc = known_calls()
+    for r in rows:
+        r["canise"] = kc.get(r["address"])
+    vet_unlisted(rows)
+    rows = [r for r in rows if r.get("symbol") and is_legit(r)]
+    return [{"symbol": r["symbol"], "name": r["name"], "address": r["address"], "ch24h": r["ch24h"]} for r in rows[:n]]
+
+
 def recent_trades(addr):
     hit = _scan_cache.get(addr)
     winners = set((hit[1] if hit else {}).get("winners") or [])
@@ -206,6 +228,13 @@ def known_calls():
         if r.get("ok"):
             out[a] = {"call": r["buy"]["call"], "score": r["buy"]["score"], "state": r["exit"]["state"]}
     return out
+
+
+def _int(x, default):
+    try:
+        return int(x)
+    except (TypeError, ValueError):
+        return default
 
 
 def _num(x):
@@ -243,8 +272,82 @@ def pool_rows(d, seen):
     return rows
 
 
-def token_list(kind, page, query, sort="mcap"):
+def enrich(rows):
+    """Fill price, liquidity, market cap and volume from one CoinGecko onchain batch call (same source as the token page)."""
+    try:
+        lp = live_prices([x["address"] for x in rows], ttl=20)
+    except Exception:
+        return
+    for r_ in rows:
+        got = lp.get(r_["address"]) or {}
+        if got.get("price"):
+            r_["price"] = got["price"]
+        if got.get("liq"):
+            r_["liquidity"] = got["liq"]
+        if not r_.get("fdv") and got.get("mcap"):
+            r_["fdv"] = got["mcap"]
+        if not r_.get("volume") and got.get("vol"):
+            r_["volume"] = got["vol"]
+    gaps = [r_["address"] for r_ in rows if not r_.get("volume") or not r_.get("fdv")]
+    if gaps:
+        try:
+            tm = cg.tokens_multi(gaps)
+        except Exception:
+            return
+        for r_ in rows:
+            t_ = tm.get(r_["address"])
+            if not t_:
+                continue
+            if not r_.get("volume") and t_.get("vol"):
+                r_["volume"] = t_["vol"]
+            if not r_.get("fdv") and (t_.get("mcap") or t_.get("fdv")):
+                r_["fdv"] = t_.get("mcap") or t_.get("fdv")
+
+
+LEGIT_MIN_LIQ = 10000
+
+
+def is_legit(r):
+    """Hide the obvious junk. Listed on CoinGecko (its own vetting) or a proven onchain token; real liquidity; not an AVOID call by our scan."""
+    liq = r.get("liquidity")
+    if liq is not None and liq < LEGIT_MIN_LIQ:
+        return False
+    if (r.get("volume") or 0) < 1000:  # no real trading
+        return False
+    c = r.get("canise")
+    if c and c.get("call") == "AVOID":
+        return False
+    if r["address"] in CAT_BY_ADDR:
+        return True
+    vol = r.get("volume") or 0
+    if (r.get("age_h") or 0) >= 720 and (liq or 0) >= 250000 and vol >= 50000:
+        return True
+    # young / unlisted token: needs a high GeckoTerminal quality score, no active mint or freeze authority, and believable liquidity vs volume
+    gt = r.get("gt")
+    turn = vol / liq if liq else None
+    return bool(gt is not None and gt >= 70 and (liq or 0) >= 50000 and vol >= 25000 and not r.get("auth_active") and turn is not None and 0.02 <= turn <= 100)
+
+
+def vet_unlisted(rows):
+    """One cached CoinGecko token-info call per candidate (only those that already pass the cheap liquidity/volume checks)."""
+    cand = [r for r in rows if r["address"] not in CAT_BY_ADDR and (r.get("liquidity") or 0) >= 50000 and (r.get("volume") or 0) >= 25000]
+    if not cand:
+        return
+
+    def one(r):
+        try:
+            a = ((cg.token_info(r["address"]) or {}).get("data") or {}).get("attributes") or {}
+        except Exception:
+            return
+        r["gt"] = a.get("gt_score")
+        r["auth_active"] = any(str(a.get(k)).strip().lower() not in ("no", "none", "null", "") for k in ("mint_authority", "freeze_authority") if a.get(k) is not None)
+    with ThreadPoolExecutor(6) as ex:
+        list(ex.map(one, cand))
+
+
+def token_list(kind, page, query, sort="mcap", legit=False):
     page = max(1, min(page, 200))
+    legit = bool(legit) and not query  # a search for a specific token always finds it
     seen = set()
     PER = 50
     if query or kind == "all":
@@ -253,6 +356,8 @@ def token_list(kind, page, query, sort="mcap"):
         if query:
             exact = CAT_BY_ADDR.get(query)
             base = [exact] if exact else [c for c in CATALOG if ql in c["name"].lower() or ql in c["symbol"].lower() or ql in c["address"].lower()]
+        elif legit:  # CoinGecko market data must show a real market (many catalog entries are dead or dust)
+            base = [c for c in CATALOG if ((MARKET.get(c["id"]) or {}).get("market_cap") or 0) >= 100000 and ((MARKET.get(c["id"]) or {}).get("total_volume") or 0) >= 5000]
         rows_all = sorted((cat_row(c) for c in base), key=SORTS.get(sort, SORTS["mcap"]))
         total = len(rows_all)
         rows = rows_all[(page - 1) * PER: page * PER]
@@ -265,25 +370,36 @@ def token_list(kind, page, query, sort="mcap"):
                 total += len(extra)
             except Exception:
                 pass
-        try:
-            lp = live_prices([x["address"] for x in rows], ttl=20)
-            for r_ in rows:
-                got = lp.get(r_["address"]) or {}
-                if got.get("price"):
-                    r_["price"] = got["price"]
-                if got.get("liq"):
-                    r_["liquidity"] = got["liq"]
-                if not r_.get("fdv") and got.get("mcap"):
-                    r_["fdv"] = got["mcap"]
-                if not r_.get("volume") and got.get("vol"):
-                    r_["volume"] = got["vol"]
-        except Exception:
-            pass
+        enrich(rows)
         kc = known_calls()
         for r_ in rows:
             r_["canise"] = kc.get(r_["address"])
-        return {"ok": True, "kind": "search" if query else "all", "page": page, "per": PER, "total": total, "more": False, "rows": rows,
+        hidden = 0
+        if legit:
+            n0 = len(rows)
+            rows = [r_ for r_ in rows if is_legit(r_)]
+            hidden = n0 - len(rows)
+        return {"ok": True, "kind": "search" if query else "all", "page": page, "per": PER, "total": total, "more": False, "rows": rows, "legit": legit, "hidden": hidden,
                 "catalog": len(CATALOG), "ready": bool(MARKET), "radar_updated": RADAR["updated"]}
+    if kind == "listed":  # newest CoinGecko listings that are on Solana
+        by_id = {c["id"]: c for c in CATALOG}
+        rows = []
+        for n in cg.new_coins():
+            c = by_id.get(n.get("id"))
+            if c:
+                r_ = cat_row(c)
+                r_["age_h"] = (time.time() - n["activated_at"]) / 3600 if n.get("activated_at") else None
+                rows.append(r_)
+        enrich(rows)
+        kc = known_calls()
+        for r_ in rows:
+            r_["canise"] = kc.get(r_["address"])
+        hidden = 0
+        if legit:
+            n0 = len(rows)
+            rows = [r_ for r_ in rows if is_legit(r_)]
+            hidden = n0 - len(rows)
+        return {"ok": True, "kind": "listed", "page": 1, "more": False, "rows": rows, "legit": legit, "hidden": hidden, "radar_updated": RADAR["updated"]}
     page = min(page, 10)
     if kind == "new":
         rows = pool_rows(cg.new_pools(page), seen)
@@ -303,8 +419,14 @@ def token_list(kind, page, query, sort="mcap"):
     kc = known_calls()
     for r in rows:
         r["canise"] = kc.get(r["address"])
+    n0 = len(rows)
+    enrich([r for r in rows if not r.get("volume") or not r.get("fdv") or r.get("liquidity") is None])
+    if legit:
+        vet_unlisted(rows)
+        rows = [r for r in rows if is_legit(r)]
+    hidden = n0 - len(rows)
     more = kind in ("trending", "new", "volume", "gainers", "search") and len(rows) >= 5 and page < 10
-    return {"ok": True, "kind": kind, "page": page, "more": more, "rows": rows, "radar_updated": RADAR["updated"]}
+    return {"ok": True, "kind": kind, "page": page, "more": more, "rows": rows, "legit": legit, "hidden": hidden, "radar_updated": RADAR["updated"]}
 
 
 BORDER = {"BUY": 0, "WATCH": 1, "AVOID": 2}
@@ -342,8 +464,28 @@ def radar_loop():
 _rate = {}
 
 
+_scans = []
+SCAN_BUDGET = int(os.environ.get("SCAN_BUDGET", "30"))  # fresh scans per minute for ALL visitors together (protects the CoinGecko credit budget)
+
+
+def scan_budget_ok(addr):
+    """Cached results are free; only a real new scan spends budget."""
+    hit = _scan_cache.get(addr)
+    if hit and hit[0] > time.time():
+        return True
+    now = time.time()
+    _scans[:] = [t for t in _scans if t > now - 60]
+    if len(_scans) >= SCAN_BUDGET:
+        return False
+    _scans.append(now)
+    return True
+
+
 def rate_ok(ip, limit=40, window=60):
     now = time.time()
+    if len(_rate) > 2000:
+        for k in [k for k, v in list(_rate.items()) if not v or v[-1] < now - window]:
+            _rate.pop(k, None)
     q = [t for t in _rate.get(ip, []) if t > now - window]
     if len(q) >= limit:
         _rate[ip] = q
@@ -351,6 +493,11 @@ def rate_ok(ip, limit=40, window=60):
     q.append(now)
     _rate[ip] = q
     return True
+
+
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; "
+       "img-src 'self' data: https://coin-images.coingecko.com https://assets.geckoterminal.com https://assets.coingecko.com; "
+       "frame-src https://www.geckoterminal.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 
 
 class H(BaseHTTPRequestHandler):
@@ -366,6 +513,9 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        if ctype.startswith("text/html"):
+            self.send_header("Content-Security-Policy", CSP)
         self.send_header("Cache-Control", "no-store" if ctype.startswith("application/json") else "public, max-age=60")
         self.end_headers()
         self.wfile.write(body)
@@ -374,13 +524,17 @@ class H(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)
         if u.path.startswith("/api/"):
-            if not rate_ok(self.client_address[0]):
+            peer = self.client_address[0]
+            ip = (self.headers.get("X-Real-IP") or peer).strip()[:64] if peer in ("127.0.0.1", "::1") else peer  # behind a local reverse proxy
+            if not rate_ok(ip):
                 return self.send(429, {"ok": False, "error": "Too many requests, slow down."})
             try:
                 if u.path == "/api/token":
                     addr = (q.get("addr") or [""])[0].strip()
                     if not ADDR.match(addr):
                         return self.send(400, {"ok": False, "error": "Not a valid Solana token address."})
+                    if not scan_budget_ok(addr):
+                        return self.send(429, {"ok": False, "error": "Scan budget reached for this minute, try again shortly."})
                     r = scan(addr)
                     if r.get("ok"):
                         save_snapshot(r)
@@ -395,7 +549,7 @@ class H(BaseHTTPRequestHandler):
                         return self.send(400, {"ok": False, "error": "bad address"})
                     return self.send(200, {"ok": True, "ts": int(time.time()), "live": live_prices([addr]).get(addr), "trades": recent_trades(addr)})
                 if u.path == "/api/list":
-                    return self.send(200, token_list((q.get("kind") or ["trending"])[0], int((q.get("page") or ["1"])[0] or 1), (q.get("q") or [""])[0].strip()[:60], (q.get("sort") or ["mcap"])[0]))
+                    return self.send(200, token_list((q.get("kind") or ["trending"])[0], _int((q.get("page") or ["1"])[0], 1), (q.get("q") or [""])[0].strip()[:60], (q.get("sort") or ["mcap"])[0], (q.get("legit") or ["0"])[0] == "1"))
                 if u.path == "/api/ohlcv":
                     pool = (q.get("pool") or [""])[0].strip()
                     mint = (q.get("token") or [""])[0].strip()
@@ -408,12 +562,20 @@ class H(BaseHTTPRequestHandler):
                     candles = sorted(([int(r[0])] + [float(x) for x in r[1:6]] for r in rows if len(r) >= 6), key=lambda r: r[0])
                     return self.send(200, {"ok": True, "tf": tf, "candles": candles})
                 if u.path == "/api/market":
-                    sol, trend = cg.sol_context()
-                    return self.send(200, {"ok": True, "sol": sol, "trending": trend})
+                    sol, _ = cg.sol_context()
+                    try:
+                        meme = cg.category("solana-meme-coins")
+                    except Exception:
+                        meme = None
+                    return self.send(200, {"ok": True, "sol": sol, "meme": meme, "catalog": len(CATALOG), "trending": solana_trending()})
                 if u.path == "/api/benchmark":
                     return self.send(200, {"ok": True, **bench.report()})
                 if u.path == "/api/status":
-                    return self.send(200, {"ok": True, "cg": cg.STATS, "env": cg.ENV, "radar_updated": RADAR["updated"],
+                    try:
+                        credits = cg.key_info()
+                    except Exception:
+                        credits = None
+                    return self.send(200, {"ok": True, "cg": cg.STATS, "credits": credits, "env": cg.ENV, "radar_updated": RADAR["updated"],
                                            "snapshots": db("SELECT COUNT(*) FROM snapshots")[0][0]})
             except cg.CGError as e:
                 return self.send(502, {"ok": False, "error": str(e)})
@@ -422,9 +584,10 @@ class H(BaseHTTPRequestHandler):
             return self.send(404, {"ok": False, "error": "unknown endpoint"})
         path = "index.html" if u.path in ("", "/") else u.path.lstrip("/")
         full = os.path.normpath(os.path.join(WEB, path))
-        if not full.startswith(WEB) or not os.path.isfile(full):
+        if os.path.commonpath([full, WEB]) != WEB or not os.path.isfile(full):
             return self.send(404, b"not found", "text/plain")
-        self.send(200, open(full, "rb").read(), (mimetypes.guess_type(full)[0] or "application/octet-stream"))
+        with open(full, "rb") as fh:
+            self.send(200, fh.read(), (mimetypes.guess_type(full)[0] or "application/octet-stream"))
 
 
 if __name__ == "__main__":

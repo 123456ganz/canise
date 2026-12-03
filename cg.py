@@ -55,6 +55,9 @@ def get(path, params=None, ttl=60, tries=4):
     q = urllib.parse.urlencode({k: v for k, v in (params or {}).items() if v is not None})
     url = f"{BASE}{path}" + (f"?{q}" if q else "")
     now = time.time()
+    if len(_cache) > 3000:  # keep memory bounded on a long-running server
+        for k in [k for k, v in list(_cache.items()) if v[0] <= now]:
+            _cache.pop(k, None)
     hit = _cache.get(url)
     if hit and hit[0] > now:
         STATS["cache_hits"] += 1
@@ -199,3 +202,46 @@ def pools_gainers(page=1):
 
 def search_pools(q, page=1):
     return get("/onchain/search/pools", {"query": q, "network": NET, "include": "base_token", "page": page}, ttl=60)
+
+
+def category(cid):
+    """CoinGecko category row (market cap, 24h change, volume), e.g. solana-meme-coins."""
+    for x in get("/coins/categories", {"order": "market_cap_desc"}, ttl=300) or []:
+        if x.get("id") == cid:
+            return {"name": x.get("name"), "mcap": x.get("market_cap"), "ch24": x.get("market_cap_change_24h"), "volume": x.get("volume_24h")}
+    return None
+
+
+def key_info():
+    """Plan, rate limit and remaining monthly credits of the configured key (no secret in the answer)."""
+    k = get("/key", ttl=60) or {}
+    return {"plan": k.get("plan"), "per_minute": k.get("rate_limit_request_per_minute"), "monthly": k.get("monthly_call_credit"),
+            "used": k.get("current_total_monthly_calls"), "remaining": k.get("current_remaining_monthly_calls")}
+
+
+def new_coins():
+    """Coins CoinGecko listed most recently: [{id, symbol, name, activated_at}]."""
+    return get("/coins/list/new", ttl=300) or []
+
+
+def market_chart(cid, days=30):
+    """Price history of a CoinGecko-listed coin: [[ms, price], ...]."""
+    return ((get(f"/coins/{cid}/market_chart", {"vs_currency": "usd", "days": days}, ttl=600) or {}).get("prices")) or []
+
+
+def tokens_multi(addrs, ttl=60):
+    """Onchain token data for many tokens (30 per call): {address: {vol, mcap, fdv, liq}}. Used to fill gaps in lists."""
+    out = {}
+    for i in range(0, len(addrs), 30):
+        chunk = addrs[i:i + 30]
+        d = get(f"/onchain/networks/{NET}/tokens/multi/{','.join(chunk)}", ttl=ttl) or {}
+        for t in d.get("data") or []:
+            a = t.get("attributes") or {}
+            def num(x):
+                try:
+                    return float(x) if x not in (None, "") else None
+                except (TypeError, ValueError):
+                    return None
+            out[a.get("address")] = {"vol": num((a.get("volume_usd") or {}).get("h24")), "mcap": num(a.get("market_cap_usd")),
+                                     "fdv": num(a.get("fdv_usd")), "liq": num(a.get("total_reserve_in_usd"))}
+    return out

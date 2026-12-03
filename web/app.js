@@ -5,7 +5,7 @@ en: {n_tokens: "Tokens", n_record: "Track record", n_about: "How it works",
  fabout: "A scanner for Solana's long tail: who really holds a token, and whether it is worth a look.", fdata: "Data by CoinGecko API · onchain by Helius · wallets by GMGN",
  h_title: "Solana tokens", h_lead: "Every Solana token listed on CoinGecko, plus brand-new launches. Search by name, symbol or contract address, or click a token to scan it.",
  ph: "Search by name, symbol or contract address…", search: "Search",
- k_trending: "Trending", k_new: "New", k_volume: "Top volume", k_gainers: "Gainers", k_all: "All tokens", k_picks: "Canise picks",
+ k_trending: "Trending", legit: "Legit only", legitTip: "Hides likely junk: needs a CoinGecko listing (or a proven onchain token), at least $10k liquidity, and no AVOID call from our scan. Search always finds any token.", hiddenN: "hidden by Legit only", legitEmptyNew: "Brand-new pools cannot be vetted yet: they have almost no liquidity or history. See New listings for newly listed CoinGecko tokens, or turn off Legit only to browse them at your own risk.", legitEmpty: "Nothing here passes the Legit filter (young or unlisted tokens are hidden). Turn off Legit only to see them, at your own risk.", k_new: "New pools", k_listed: "New listings", k_volume: "Top volume", k_gainers: "Gainers", k_all: "All tokens", k_picks: "Canise picks",
  c_token: "Token", c_price: "Price", c_1h: "1h", c_24h: "24h", c_vol: "Volume 24h", c_liq: "Liquidity", c_mcap: "Mkt cap", c_age: "Age", c_canise: "Canise",
  scan: "Scan", prev: "Previous", next: "Next", more: "Load more", of: "of", tokens: "tokens", noRes: "No token found. If you pasted a contract address, press Enter to scan it directly.",
  loadingList: "Loading tokens…", warm: "The full CoinGecko catalog is still loading, try again in a moment.", catInfo: "tokens in the CoinGecko catalog",
@@ -33,7 +33,7 @@ en: {n_tokens: "Tokens", n_record: "Track record", n_about: "How it works",
  chain: "Verified onchain (Helius)", agree: "Matches CoinGecko", differ: "Differs from CoinGecko: onchain value used", prog: "Token program", ext: "Extensions", fee: "Transfer tax", cbal: "Creator holds now", cout: "Creator sent out", cswap: "via swaps", cdev: "Creator wallet",
  lp: "Liquidity burned / locked", tax: "Buy / sell tax", hp: "Honeypot", yes: "Yes", no: "No", unk: "Unknown",
  chg: "Price change", act: "Activity (main pool)", win: "Window", buys: "Buys", sells: "Sells", traders: "Traders", pool: "Pool", dex: "DEX", poolsT: "Liquidity pools",
- cgl: "CoinGecko listing", nolist: "Not listed on CoinGecko yet: onchain data only.", rk: "Market cap rank", ath: "All-time high", fromath: "From ATH", circ: "Circulating supply", tot: "Total supply", tokT: "Tokenomics", tokSub: "Detected automatically from CoinGecko supply data", mxs: "Max supply", circp: "Circulating share", lockp: "Not yet circulating", fdvmc: "FDV / market cap", tkNone: "No supply data on CoinGecko for this token.", tkCirc: "Circulating", tkLock: "Not circulating", watch: "Watchlists",
+ cgl: "CoinGecko listing", nolist: "Not listed on CoinGecko yet: onchain data only.", rk: "Market cap rank", ath: "All-time high", fromath: "From ATH", circ: "Circulating supply", tot: "Total supply", r30: "30-day range", r30lo: "30d low", r30hi: "30d high", r30pos: "Position in range", tokT: "Tokenomics", tokSub: "Detected automatically from CoinGecko supply data", mxs: "Max supply", circp: "Circulating share", lockp: "Not yet circulating", fdvmc: "FDV / market cap", tkNone: "No supply data on CoinGecko for this token.", tkCirc: "Circulating", tkLock: "Not circulating", watch: "Watchlists",
  liveL: "Live", upd: "updated", ago_s: "s ago", pricesEvery: "Prices refresh every 30 seconds", core: "CoinGecko score", coreSub: "From CoinGecko data only. Extra evidence from Helius and GMGN can lower it, never raise it.", extra: "Extra evidence", srcCG: "CoinGecko", srcHolders: "Holder count by source", srcDiff: "Sources disagree by more than 25%. Holder counting differs per provider, so treat the exact number with care.",
  recT: "Does the signal actually work?", recLead: "Every scan is logged, then checked 1, 6 and 24 hours later. Crashed means price down 30% or more, liquidity down 50% or more, or no priced pool left. Early samples are small.",
  bgrp: "Group", bn: "Tokens", bbad: "Crashed", bvs: "vs. average", later: "later", bwait: "Collecting results. The first check lands one hour after the first scan; 6h and 24h follow.",
@@ -48,7 +48,7 @@ id: {n_tokens: "Token", n_record: "Rekam jejak", n_about: "Cara kerja",
  fabout: "Pemindai token long tail Solana: siapa yang sebenarnya memegang token, dan apakah layak dilirik.", fdata: "Data oleh CoinGecko API · onchain oleh Helius · dompet oleh GMGN",
  h_title: "Token Solana", h_lead: "Semua token Solana yang terdaftar di CoinGecko, ditambah peluncuran baru. Cari lewat nama, simbol, atau alamat kontrak, atau klik token untuk memindainya.",
  ph: "Cari nama, simbol, atau alamat kontrak…", search: "Cari",
- k_trending: "Trending", k_new: "Baru", k_volume: "Volume tertinggi", k_gainers: "Naik terbesar", k_all: "Semua token", k_picks: "Pilihan Canise",
+ k_trending: "Trending", legit: "Hanya yang legit", legitTip: "Menyembunyikan token yang kemungkinan sampah: harus terdaftar di CoinGecko (atau token onchain yang terbukti), likuiditas minimal $10 rb, dan tidak berstatus AVOID dari scan kami. Pencarian tetap menemukan token apa pun.", hiddenN: "disembunyikan filter", legitEmptyNew: "Pool yang baru dibuat belum bisa diperiksa: likuiditas dan riwayatnya hampir kosong. Lihat Listing baru untuk token yang baru terdaftar di CoinGecko, atau matikan filter untuk melihatnya dengan risiko sendiri.", legitEmpty: "Tidak ada yang lolos filter Legit (token muda atau belum terdaftar disembunyikan). Matikan filter untuk melihatnya, risiko Anda sendiri.", k_new: "Pool baru", k_listed: "Listing baru", k_volume: "Volume tertinggi", k_gainers: "Naik terbesar", k_all: "Semua token", k_picks: "Pilihan Canise",
  c_token: "Token", c_price: "Harga", c_1h: "1j", c_24h: "24j", c_vol: "Volume 24j", c_liq: "Likuiditas", c_mcap: "Mkt cap", c_age: "Umur", c_canise: "Canise",
  scan: "Pindai", prev: "Sebelumnya", next: "Berikutnya", more: "Muat lagi", of: "dari", tokens: "token", noRes: "Token tidak ditemukan. Kalau yang ditempel adalah alamat kontrak, tekan Enter untuk memindainya langsung.",
  loadingList: "Memuat token…", warm: "Katalog lengkap CoinGecko masih dimuat, coba lagi sebentar.", catInfo: "token di katalog CoinGecko",
@@ -76,7 +76,7 @@ id: {n_tokens: "Token", n_record: "Rekam jejak", n_about: "Cara kerja",
  chain: "Terverifikasi onchain (Helius)", agree: "Cocok dengan CoinGecko", differ: "Beda dari CoinGecko: nilai onchain dipakai", prog: "Program token", ext: "Ekstensi", fee: "Pajak transfer", cbal: "Pembuat memegang kini", cout: "Pembuat kirim keluar", cswap: "lewat swap", cdev: "Dompet pembuat",
  lp: "Likuiditas dibakar / dikunci", tax: "Pajak beli / jual", hp: "Honeypot", yes: "Ya", no: "Tidak", unk: "Tidak diketahui",
  chg: "Perubahan harga", act: "Aktivitas (pool utama)", win: "Rentang", buys: "Beli", sells: "Jual", traders: "Trader", pool: "Pool", dex: "DEX", poolsT: "Pool likuiditas",
- cgl: "Listing CoinGecko", nolist: "Belum terdaftar di CoinGecko: hanya data onchain.", rk: "Peringkat market cap", ath: "Harga tertinggi", fromath: "Dari ATH", circ: "Supply beredar", tot: "Total supply", tokT: "Tokenomics", tokSub: "Terdeteksi otomatis dari data supply CoinGecko", mxs: "Max supply", circp: "Porsi beredar", lockp: "Belum beredar", fdvmc: "FDV / market cap", tkNone: "Tidak ada data supply di CoinGecko untuk token ini.", tkCirc: "Beredar", tkLock: "Belum beredar", watch: "Watchlist",
+ cgl: "Listing CoinGecko", nolist: "Belum terdaftar di CoinGecko: hanya data onchain.", rk: "Peringkat market cap", ath: "Harga tertinggi", fromath: "Dari ATH", circ: "Supply beredar", tot: "Total supply", r30: "Rentang 30 hari", r30lo: "Terendah 30h", r30hi: "Tertinggi 30h", r30pos: "Posisi dalam rentang", tokT: "Tokenomics", tokSub: "Terdeteksi otomatis dari data supply CoinGecko", mxs: "Max supply", circp: "Porsi beredar", lockp: "Belum beredar", fdvmc: "FDV / market cap", tkNone: "Tidak ada data supply di CoinGecko untuk token ini.", tkCirc: "Beredar", tkLock: "Belum beredar", watch: "Watchlist",
  liveL: "Live", upd: "diperbarui", ago_s: "dtk lalu", pricesEvery: "Harga diperbarui tiap 30 detik", core: "Skor CoinGecko", coreSub: "Hanya dari data CoinGecko. Bukti tambahan dari Helius dan GMGN bisa menurunkannya, tidak pernah menaikkan.", extra: "Bukti tambahan", srcCG: "CoinGecko", srcHolders: "Jumlah holder per sumber", srcDiff: "Sumber berbeda lebih dari 25%. Cara hitung holder tiap penyedia berbeda, jadi angka pastinya jangan dipegang terlalu erat.",
  recT: "Apakah sinyalnya benar-benar bekerja?", recLead: "Setiap pemindaian dicatat, lalu dicek 1, 6, dan 24 jam kemudian. Anjlok berarti harga turun 30% atau lebih, likuiditas turun 50% atau lebih, atau tidak ada pool berharga lagi. Sampel awal masih kecil.",
  bgrp: "Kelompok", bn: "Token", bbad: "Anjlok", bvs: "vs. rata-rata", later: "kemudian", bwait: "Mengumpulkan hasil. Cek pertama muncul satu jam setelah pemindaian pertama; 6j dan 24j menyusul.",
@@ -101,7 +101,7 @@ document.addEventListener("error", e => { const i = e.target; if (i && i.tagName
 const short = a => a ? a.slice(0, 4) + "…" + a.slice(-4) : "–";
 const fmt = v => { if (v == null || !isFinite(v)) return "–"; const a = Math.abs(v); for (const [d, u] of [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "k"]]) if (a >= d * .9995) return (v < 0 ? "-" : "") + "$" + (a / d).toFixed(a / d >= 100 ? 0 : 1) + u; return (v < 0 ? "-" : "") + "$" + a.toFixed(a >= 100 ? 0 : 2) };
 const num = v => v == null || !isFinite(v) ? "–" : Math.abs(v) >= 1e9 ? (v / 1e9).toFixed(2) + "B" : Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(2) + "M" : Math.abs(v) >= 1e3 ? (v / 1e3).toFixed(1) + "k" : String(Math.round(v));
-const pc = (v, d = 1) => v == null || !isFinite(v) ? "–" : (v > 0 ? "+" : "") + (Math.abs(v) >= 10000 ? v.toExponential(1) : v.toFixed(d)) + "%";
+const pc = (v, d = 1) => v == null || !isFinite(v) ? "–" : (v > 0 ? "+" : "") + (Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1) + "M" : Math.abs(v) >= 1e4 ? (v / 1e3).toFixed(1) + "k" : Math.abs(v) >= 1e3 ? Math.round(v).toLocaleString("en-US") : v.toFixed(d)) + "%";
 const cls = v => v == null ? "mut" : v > .05 ? "pos" : v < -.05 ? "neg" : "mut";
 const pf = v => { if (v == null || !isFinite(v)) return "–"; if (v >= 100) return "$" + v.toLocaleString(undefined, {maximumFractionDigits: 2}); if (v >= 1) return "$" + v.toFixed(3); if (v === 0) return "$0"; const z = Math.floor(Math.log10(v)); return "$" + v.toFixed(Math.min(12, Math.max(4, 3 - z))) };
 const age = h => h == null ? "–" : h < 1 ? Math.max(1, Math.round(h * 60)) + "m" : h < 48 ? Math.round(h) + "h" : h < 24 * 90 ? Math.round(h / 24) + "d" : Math.round(h / 24 / 30) + "mo";
@@ -132,14 +132,16 @@ function applyText() {
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { L = b.dataset.l; localStorage.lang = L; applyText(); route(); loadMkt() });
 
 /* ---------------- token list ---------------- */
-const LS = {kind: "trending", page: 1, q: "", sort: "mcap", rows: [], total: 0, more: false, catalog: 0, ready: true, loading: false};
+const LS = {legit: true, hidden: 0, kind: "trending", page: 1, q: "", sort: "mcap", rows: [], total: 0, more: false, catalog: 0, ready: true, loading: false};
 const ROW = {};
-const KINDS = ["trending", "new", "volume", "gainers", "all", "picks"];
+const KINDS = ["trending", "new", "listed", "volume", "gainers", "all", "picks"];
 function listView() {
   $("#app").innerHTML = `<div class="ph"><h1>${esc(t("h_title"))}</h1><p>${esc(t("h_lead"))}</p></div>
    <div class="bar"><form class="search" id="sf"><input id="q" autocomplete="off" spellcheck="false" placeholder="${esc(t("ph"))}" value="${esc(LS.q)}" aria-label="Search"><button class="btn">${esc(t("search"))}</button></form>
+   <button type="button" class="btn lg${LS.legit ? " on" : ""}" id="lg" title="${esc(t("legitTip"))}">${esc(t("legit"))}</button>
    <div class="seg" id="seg">${KINDS.map(k => `<button data-k="${k}" class="${!LS.q && LS.kind === k ? "on" : ""}">${esc(t("k_" + k))}</button>`).join("")}</div></div>
    <div id="lnote" class="note"></div><div class="card tw" id="lt"></div><div id="pg"></div>`;
+  $("#lg").onclick = () => { LS.legit = !LS.legit; $("#lg").classList.toggle("on", LS.legit); LS.page = 1; LS.rows = []; loadList() };
   $("#seg").onclick = e => { const b = e.target.closest("button"); if (!b) return; LS.kind = b.dataset.k; LS.q = ""; LS.page = 1; LS.rows = []; $("#q").value = ""; loadList(); document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x === b)) };
   let tm; $("#q").oninput = e => { clearTimeout(tm); tm = setTimeout(() => { LS.q = e.target.value.trim(); LS.page = 1; LS.rows = []; document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", !LS.q && x.dataset.k === LS.kind)); loadList() }, 350) };
   $("#sf").onsubmit = e => { e.preventDefault(); const q = $("#q").value.trim(); if (ADDR.test(q)) { location.hash = "#/token/" + q; return } LS.q = q; LS.page = 1; loadList() };
@@ -151,17 +153,18 @@ async function loadList(append) {
   const my = JSON.stringify([LS.kind, LS.q, LS.page, LS.sort]);
   LS.token = my;
   let d;
-  try { d = await api(`/api/list?kind=${LS.kind}&page=${LS.page}&sort=${LS.sort}&q=${encodeURIComponent(LS.q)}`) } catch (e) { d = {ok: false} }
+  try { d = await api(`/api/list?kind=${LS.kind}&page=${LS.page}&sort=${LS.sort}&q=${encodeURIComponent(LS.q)}&legit=${LS.legit ? 1 : 0}`) } catch (e) { d = {ok: false} }
   if (LS.token !== my || !$("#lt")) return;
   if (!d.ok) { $("#lt").innerHTML = `<div class="err">${esc(d.error || "Error")}</div>`; return }
-  LS.rows = append ? LS.rows.concat(d.rows) : d.rows; LS.total = d.total ?? LS.rows.length; LS.more = d.more; LS.catalog = d.catalog || LS.catalog; LS.ready = d.ready !== false; LS.per = d.per;
+  LS.rows = append ? LS.rows.concat(d.rows) : d.rows; LS.total = d.total ?? LS.rows.length; LS.more = d.more; LS.catalog = d.catalog || LS.catalog; LS.ready = d.ready !== false; LS.per = d.per; LS.hidden = (append ? LS.hidden : 0) + (d.hidden || 0);
   d.rows.forEach(r => ROW[r.address] = r);
   drawList();
 }
 function drawList() {
   const lt = $("#lt"); if (!lt) return;
   const paged = LS.kind === "all" || LS.q;
-  $("#lnote").textContent = (LS.kind === "picks" && !LS.q ? t("picksNote") : LS.catalog ? `${LS.catalog.toLocaleString()} ${t("catInfo")}` : "") + " · " + t("pricesEvery");
+  $("#lnote").textContent = (LS.kind === "picks" && !LS.q ? t("picksNote") : LS.catalog ? `${LS.catalog.toLocaleString()} ${t("catInfo")}` : "") + " · " + t("pricesEvery") + (LS.legit && !LS.q && LS.hidden ? ` · ${LS.hidden} ${t("hiddenN")}` : "");
+  if (!LS.rows.length && LS.legit && !LS.q && LS.hidden) { lt.innerHTML = `<div class="load">${esc(t(LS.kind === "new" ? "legitEmptyNew" : "legitEmpty"))}</div>`; $("#pg").innerHTML = ""; return }
   if (!LS.rows.length) { lt.innerHTML = `<div class="load">${esc(LS.kind === "picks" && !LS.q ? t("picksEmpty") : !LS.ready && (LS.kind === "all" || LS.q) ? t("warm") : t("noRes"))}</div>`; $("#pg").innerHTML = ""; return }
   const sortable = paged ? {c_price: "price", c_24h: "ch24h", c_vol: "volume", c_mcap: "mcap"} : {};
   const th = (k, cls_ = "num") => `<th class="${cls_}${sortable[k] ? " srt" : ""}" ${sortable[k] ? `data-s="${sortable[k]}"` : ""}>${esc(t(k))}${sortable[k] && LS.sort === sortable[k] ? " ↓" : ""}</th>`;
@@ -314,8 +317,11 @@ function market(r) {
   const W = {m5: "5m", h1: "1h", h6: "6h", h24: "24h"};
   const act = `<table><thead><tr><th>${esc(t("win"))}</th><th class="num">${esc(t("buys"))}</th><th class="num">${esc(t("sells"))}</th><th class="num">${esc(t("traders"))}</th><th class="num">${esc(t("vol"))}</th></tr></thead><tbody>${["m5", "h1", "h6", "h24"].map(k => { const a = (d.txn || {})[k] || {}; return `<tr><td>${W[k]}</td><td class="num pos">${a.buys ?? "–"}</td><td class="num neg">${a.sells ?? "–"}</td><td class="num">${a.traders ?? "–"}</td><td class="num">${fmt((d.vol || {})[k])}</td></tr>` }).join("")}</tbody></table>`;
   const cgl = c ? kvt([[t("rk"), "#" + (c.rank ?? "–")], [t("ath"), c.ath == null ? "–" : pf(c.ath)], [t("fromath"), c.ath_pct == null ? "–" : pc(c.ath_pct, 0), cls(c.ath_pct)], [t("circ"), c.circ == null ? "–" : num(c.circ)], [t("tot"), c.total == null ? "–" : num(c.total)], [t("watch"), c.watchlist ?? "–"]]) : `<div class="mut">${esc(t("nolist"))}</div>`;
+  const rg = c && c.range30;
+  const spark = rg && rg.spark && rg.spark.length > 2 ? (() => { const a = rg.spark, lo = Math.min(...a), hi = Math.max(...a), W = 240, H = 44; return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none"><polyline fill="none" stroke="var(--ok,#3ecf8e)" stroke-width="1.6" points="${a.map((v, i) => (i / (a.length - 1) * W).toFixed(1) + "," + (H - 3 - (v - lo) / ((hi - lo) || 1) * (H - 6)).toFixed(1)).join(" ")}"/></svg>` })() : "";
+  const r30 = rg ? sec(t("r30"), spark + kvt([[t("r30lo"), pf(rg.lo)], [t("r30hi"), pf(rg.hi)], [t("fromath").replace(/ATH/i, "30d high"), pc(rg.from_hi_pct, 1), cls(rg.from_hi_pct)], [t("r30pos"), rg.pos_pct == null ? "–" : rg.pos_pct.toFixed(0) + "%"]]), "CoinGecko market_chart") : "";
   const pools = `<div class="tw"><table><thead><tr><th>${esc(t("dex"))}</th><th>${esc(t("pool"))}</th><th class="num">${esc(t("liq"))}</th><th class="num">${esc(t("vol"))}</th><th class="num">24h</th></tr></thead><tbody>${(d.pools || []).map(p => `<tr><td>${esc(p.dex || "–")}</td><td class="mono"><a href="https://www.geckoterminal.com/solana/pools/${esc(p.address)}" target="_blank" rel="noopener">${esc(p.name || short(p.address))}</a></td><td class="num">${fmt(p.liq)}</td><td class="num">${fmt(p.vol24)}</td><td class="num ${cls(p.h24)}">${pc(p.h24, 0)}</td></tr>`).join("")}</tbody></table></div>`;
-  return strip + `<div class="grid2">${sec(t("act"), act)}${sec(t("cgl"), cgl)}</div>${tokenomics(r)}${sec(t("poolsT"), pools)}`;
+  return strip + `<div class="grid2">${sec(t("act"), act)}${sec(t("cgl"), cgl)}</div>${tokenomics(r)}${r30}${sec(t("poolsT"), pools)}`;
 }
 
 /* ---------------- record + about ---------------- */
@@ -341,7 +347,7 @@ function aboutView() {
 async function loadMkt() {
   try {
     const m = await api("/api/market"); if (!m.ok) return; const sp = m.sol || {};
-    $("#mkt").innerHTML = (sp.usd ? `<span>SOL <b>$${(+sp.usd).toFixed(2)}</b> <b class="${cls(sp.usd_24h_change)}">${pc(sp.usd_24h_change, 1)}</b></span>` : "") + (m.trending && m.trending.length ? `<span class="tr"><span style="background:none;padding:0;color:var(--mut)">${L === "id" ? "Trending di CoinGecko" : "Trending on CoinGecko"}:</span>${m.trending.map(x => `<span>${esc(x.symbol || x.name)}</span>`).join("")}</span>` : "");
+    $("#mkt").innerHTML = (sp.usd ? `<span>SOL <b>$${(+sp.usd).toFixed(2)}</b> <b class="${cls(sp.usd_24h_change)}">${pc(sp.usd_24h_change, 1)}</b></span>` : "") + (m.meme && m.meme.mcap ? `<span>${L === "id" ? "Meme Solana" : "Solana memes"} <b>${fmt(m.meme.mcap)}</b> <b class="${cls(m.meme.ch24)}">${pc(m.meme.ch24, 1)}</b></span>` : "") + (m.catalog ? `<span><b>${m.catalog.toLocaleString()}</b> ${L === "id" ? "token Solana di CoinGecko" : "Solana tokens on CoinGecko"}</span>` : "") + (m.trending && m.trending.length ? `<span class="tr"><span style="background:none;padding:0;color:var(--mut)">${L === "id" ? "Trending di Solana" : "Trending on Solana"}:</span>${m.trending.map(x => `<a href="#/token/${esc(x.address)}"><span>${esc(x.symbol || x.name)}</span></a>`).join("")}</span>` : "");
   } catch (e) {}
 }
 let tickN = 0;
