@@ -6,6 +6,18 @@ Built for the *Long Tail: A Solana Hackathon* (CoinGecko API × Superteam).
 
 CoinGecko is the core of the product. Every score starts from CoinGecko data. Optional extra sources (Helius, GMGN) can only **lower** a score, never raise it.
 
+**Live demo:** <https://canise.xyz>
+
+---
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Token list](docs/tokens.jpg)<br>**Tokens**: every Solana token on CoinGecko, with live prices | ![Verdict](docs/verdict.jpg)<br>**Token page**: verdict, score, reasons and GeckoTerminal chart |
+| ![Wallets](docs/wallets.jpg)<br>**Wallets**: bundlers, snipers, smart wallets, bots, market makers | ![Security](docs/security.jpg)<br>**Security**: authorities verified onchain, liquidity lock, taxes |
+| ![Tokenomics](docs/tokenomics.jpg)<br>**Tokenomics**: circulating vs locked supply, 30-day range | |
+
 ---
 
 ## What it does
